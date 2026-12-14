@@ -4,7 +4,7 @@ using ZMachineLibrary;
 
 namespace ZMachineApp
 {
-    public class RichTextBoxIO : IZMachineIO
+    public class RichTextBoxIO : IZmachineIO
     {
         #region Event handling
 

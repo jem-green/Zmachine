@@ -4,7 +4,7 @@ using ZMachineLibrary;
 
 namespace ZMachineConsole
 {
-    public class ConsoleIO : IZMachineIO
+    public class ConsoleIO : IZmachineIO
     {
         #region Event handling
 
@@ -39,11 +39,20 @@ namespace ZMachineConsole
 		private readonly ConsoleColor _defaultFore;
 		private readonly ConsoleColor _defaultBack;
 		private int _window;
+		private readonly bool _redirected;
 
         #endregion
         #region Constructors
         public ConsoleIO()
 		{
+			_redirected = Console.IsInputRedirected || Console.IsOutputRedirected;
+			if (_redirected)
+			{
+				_defaultFore = ConsoleColor.Gray;
+				_defaultBack = ConsoleColor.Black;
+				return;
+			}
+
 			Console.SetBufferSize(Console.WindowWidth, Console.WindowHeight);
 			Console.SetCursorPosition(0, Console.WindowHeight-1);
 			_defaultFore = Console.ForegroundColor;
@@ -157,42 +166,20 @@ namespace ZMachineConsole
 
 		public void Print(string s)
 		{
-			for(int i = 0; i < s.Length; i++)
-			{
-				if(s[i] == ' ')
-				{
-					int next = s.IndexOf(' ', i+1);
-					if(next == -1)
-						next = s.Length;
-					if(next >= 0)
-					{
-						if(Console.CursorLeft + (next - i) >= Console.WindowWidth)
-						{
-							Console.MoveBufferArea(0, 0, Console.WindowWidth, _lines, 0, 1);
-							Console.WriteLine("");
-
-							i++;
-						}
-					}
-				}
-
-                if (i < s.Length && s[i] == Environment.NewLine[0])
-                {
-                    Console.MoveBufferArea(0, 0, Console.WindowWidth, _lines, 0, 1);
-                }
-
-                if (i < s.Length)
-                {
-                    Console.Write(s[i]);
-                }
-			}
+			Console.Write(s);
 		}
 
 		public string Read(int max)
 		{
+			if (_redirected)
+			{
+				string redirectedInput = Console.ReadLine() ?? string.Empty;
+				return redirectedInput.Substring(0, Math.Min(redirectedInput.Length, max));
+			}
+
 #if SIMPLE_IO
 			string s = Console.ReadLine();
-			Console.MoveBufferArea(0, 0, Console.WindowWidth, _lines, 0, 1);
+			Console.WriteLine(string.Empty);
 			return s?.Substring(0, Math.Min(s.Length, max));
 #else
 			string s = string.Empty;
@@ -223,7 +210,6 @@ namespace ZMachineConsole
 			}
 			while(key.Key != ConsoleKey.Enter);
 
-			Console.MoveBufferArea(0, 0, Console.WindowWidth, _lines, 0, 1);
 			Console.WriteLine(string.Empty);
 			return s;
 #endif
@@ -231,16 +217,28 @@ namespace ZMachineConsole
 
 		public char ReadChar()
 		{
+			if (_redirected)
+			{
+				string line = Console.ReadLine() ?? string.Empty;
+				return line.Length > 0 ? line[0] : '\n';
+			}
+
 			return Console.ReadKey(true).KeyChar;
 		}
 
 		public void SetCursor(ushort line, ushort column, ushort window)
 		{
+			if (_redirected)
+				return;
+
 			Console.SetCursorPosition(column-1, line-1);
 		}
 
 		public void SetWindow(ushort window)
 		{
+			if (_redirected)
+				return;
+
             if (window == 0)
             {
                 Console.SetCursorPosition(0, Console.WindowHeight - 1);
@@ -249,6 +247,9 @@ namespace ZMachineConsole
 
 		public void EraseWindow(ushort window)
 		{
+			if (_redirected)
+				return;
+
 			ConsoleColor c = Console.BackgroundColor;
 			Console.BackgroundColor = _defaultBack;
 			Console.Clear();
@@ -266,11 +267,13 @@ namespace ZMachineConsole
 
 		public void ShowStatus()
 		{
-			throw new NotImplementedException("ShowStatus");
 		}
 
 		public void SetTextStyle(TextStyle textStyle)
 		{
+			if (_redirected)
+				return;
+
 			switch(textStyle)
 			{
 				case TextStyle.Roman:
@@ -306,12 +309,18 @@ namespace ZMachineConsole
 
 		public void SetColor(ZColor foreground, ZColor background)
 		{
+			if (_redirected)
+				return;
+
 			Console.ForegroundColor = ZColorToConsoleColor(foreground, true);
 			Console.BackgroundColor = ZColorToConsoleColor(background, false);
 		}
 
 		public void SoundEffect(ushort number)
 		{
+			if (_redirected)
+				return;
+
             if (number == 1)
             {
                 Console.Beep(2000, 300);
@@ -320,15 +329,10 @@ namespace ZMachineConsole
             {
                 Console.Beep(250, 300);
             }
-            else
-            {
-                throw new Exception("Sound > 2");
-            }
 		}
 
 		public void Quit()
 		{
-			throw new NotImplementedException("Quit");
 		}
 
 		public bool Save(Stream s)

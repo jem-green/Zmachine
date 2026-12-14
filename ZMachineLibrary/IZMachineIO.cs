@@ -13,7 +13,17 @@ namespace ZMachineLibrary
 		FixedPitch = 8
 	}
 
-	public interface IZMachineIO
+	//[Flags]
+	//public enum TextStyle
+	//{
+	//	Roman = 0,
+	//	Reverse = 1,
+	//	Bold = 2,
+	//	Italic = 4,
+	//	FixedPitch = 8
+	//}
+
+	public interface IZmachineIO
 	{
         #region Properties
         string Input { set; }

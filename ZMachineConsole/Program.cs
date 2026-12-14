@@ -10,7 +10,7 @@ namespace ZMachineConsole
     class Program
     {
         #region Fields
-        private static readonly IZMachineIO consoleIO = new ConsoleIO();
+        private static readonly IZmachineIO consoleIO = new ConsoleIO();
         public static bool isclosing = false;
         static private HandlerRoutine ctrlCHandler;
 
@@ -116,7 +116,7 @@ namespace ZMachineConsole
             TraceFilter fileTraceFilter = new System.Diagnostics.EventTypeFilter(SourceLevels.Verbose);
             listener.Filter = fileTraceFilter;
             //Trace.Listeners.Clear();
-            Trace.Listeners.Add(listener);
+            System.Diagnostics.Trace.Listeners.Add(listener);
 
             // Check if the config file has been paased in and overwrite the defaults
 
@@ -250,7 +250,7 @@ namespace ZMachineConsole
             // Redirect the output
 
             listener.Flush();
-            Trace.Listeners.Remove(listener);
+            System.Diagnostics.Trace.Listeners.Remove(listener);
             listener.Close();
             listener.Dispose();
 
@@ -260,7 +260,7 @@ namespace ZMachineConsole
             SourceLevels sourceLevels = TraceInternal.TraceLookup(traceLevels.Value.ToString());
             fileTraceFilter = new System.Diagnostics.EventTypeFilter(sourceLevels);
             listener.Filter = fileTraceFilter;
-            Trace.Listeners.Add(listener);   
+            System.Diagnostics.Trace.Listeners.Add(listener);   
 
             TraceInternal.TraceInformation("Use Name=" + appName.Value);
             TraceInternal.TraceInformation("Use Path=" + appPath.Value);

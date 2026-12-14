@@ -19,24 +19,24 @@ namespace ZMachineForm
     public partial class ConsoleForm : Form
     {
         // Prepare the zMachine
-        static IZMachineIO textBoxIO = null;
-        Machine machine = null;
-        int pos = 0;
-        bool stopped = true;
+        static IZmachineIO textBoxIO = null;
+        Machine _machine = null;
+        int _pos = 0;
+        bool _stopped = true;
 
         
         // Declare a delegate used to communicate with the UI thread
         public delegate void UpdateTextDelegate(int window, TextEventArgs.TextMode textMode, string text);
-        public UpdateTextDelegate updateTextDelegate;
+        public UpdateTextDelegate _updateTextDelegate;
 
         // Declare our worker thread
-        private Thread workerThread = null;
+        private Thread _workerThread = null;
 
         // Manage the inputs
-        string value = "";
+        string _value = "";
 
         // Most recently used
-        protected MruStripMenu mruMenu;
+        protected MruStripMenu _mruMenu;
 
         public ConsoleForm(string filepath, string name, string extension)
         {
@@ -44,19 +44,22 @@ namespace ZMachineForm
 
             InitializeComponent();
 
+            lowerTextBox.KeyDown += LowerTextBox_KeyDown;
+
             this.Icon = Resources.Infocom;
 
             textBoxIO = new TextBoxIO();
             textBoxIO.TextReceived += new EventHandler<TextEventArgs>(OnMessageReceived);
 
             // Initialise the delegate
-            updateTextDelegate = new UpdateTextDelegate(UpdateText);
+            _updateTextDelegate = new UpdateTextDelegate(UpdateText);
 
             // Add most recent used
-            mruMenu = new MruStripMenuInline(fileMenuItem, recentFileToolStripMenuItem, new MruStripMenu.ClickedHandler(OnMruFile), 4);
+            _mruMenu = new MruStripMenuInline(fileMenuItem, recentFileToolStripMenuItem, new MruStripMenu.ClickedHandler(OnMruFile), 4);
             LoadFiles();
 
-            this.Text = "Zmachine " + ProductVersion;
+            Version version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            this.Text = "Zmachine " + version;
 
             if ((filepath.Length > 0) && (name.Length > 0))
             {
@@ -65,15 +68,15 @@ namespace ZMachineForm
                 filenamePath = filepath + Path.DirectorySeparatorChar + name + "." + extension;
                 try
                 {
-                	machine = new Machine(textBoxIO);
+                	_machine = new Machine(textBoxIO);
                 	FileStream fs = File.OpenRead(filenamePath);
-                    mruMenu.AddFile(filenamePath);
-                	machine.LoadFile(fs);
-                    this.Text = "Zmachine " + ProductVersion + " - " + name + "[" + machine.Version + "]";
+                    _mruMenu.AddFile(filenamePath);
+                	_machine.LoadFile(fs);
+                    this.Text = "Zmachine " + version + " - " + name + "[" + _machine.Version + "]";
 
-                    stopped = false;
-                    this.workerThread = new Thread(new ThreadStart(this.Run));
-                    this.workerThread.Start();
+                    _stopped = false;
+                    this._workerThread = new Thread(new ThreadStart(this.Run));
+                    this._workerThread.Start();
                     lowerTextBox.Visible = true;
                     lowerTextBox.Enabled = true;
                     upperTextBox.Visible = true;
@@ -103,18 +106,18 @@ namespace ZMachineForm
 
             if (File.Exists(filenamePath) == true)
             {
-                mruMenu.SetFirstFile(number);
-                pos = filenamePath.LastIndexOf('.');
-                if (pos > 0)
+                _mruMenu.SetFirstFile(number);
+                _pos = filenamePath.LastIndexOf('.');
+                if (_pos > 0)
                 {
-                    extension = filenamePath.Substring(pos + 1, filenamePath.Length - pos - 1);
-                    filenamePath = filenamePath.Substring(0, pos);
+                    extension = filenamePath.Substring(_pos + 1, filenamePath.Length - _pos - 1);
+                    filenamePath = filenamePath.Substring(0, _pos);
                 }
-                pos = filenamePath.LastIndexOf('\\');
-                if (pos > 0)
+                _pos = filenamePath.LastIndexOf('\\');
+                if (_pos > 0)
                 {
-                    path = filenamePath.Substring(0, pos);
-                    filename = filenamePath.Substring(pos + 1, filenamePath.Length - pos - 1);
+                    path = filenamePath.Substring(0, _pos);
+                    filename = filenamePath.Substring(_pos + 1, filenamePath.Length - _pos - 1);
                 }
                 else
                 {
@@ -127,15 +130,14 @@ namespace ZMachineForm
                 filenamePath = path + Path.DirectorySeparatorChar + filename + "." + extension;
                 try
                 {
-                    machine = new Machine(textBoxIO);
+                    _machine = new Machine(textBoxIO);
                     FileStream fs = File.OpenRead(filenamePath);
-                    machine.LoadFile(fs);
-                    this.Text = "Zmachine " + ProductVersion + " - " + filename + "[" + machine.Version + "]";
+                    _machine.LoadFile(fs);
+                    this.Text = "Zmachine " + ProductVersion + " - " + filename + "[" + _machine.Version + "]";
 
-
-                    stopped = false;
-                    this.workerThread = new Thread(new ThreadStart(this.Run));
-                    this.workerThread.Start();
+                    _stopped = false;
+                    this._workerThread = new Thread(new ThreadStart(this.Run));
+                    this._workerThread.Start();
                     lowerTextBox.Visible = true;
                     lowerTextBox.Enabled = true;
                     upperTextBox.Visible = true;
@@ -148,7 +150,7 @@ namespace ZMachineForm
             }
             else
             {
-                mruMenu.RemoveFile(number);
+                _mruMenu.RemoveFile(number);
             }
 
             Debug.WriteLine("Out OnMruFile");
@@ -190,7 +192,7 @@ namespace ZMachineForm
 
             if (e.Text.Length > 0)
             {
-                this.Invoke(updateTextDelegate, e.Window, e.Mode, e.Text);
+                this.Invoke(_updateTextDelegate, e.Window, e.Mode, e.Text);
             }
 
             Debug.WriteLine("Out OnMessageReceived()");
@@ -198,7 +200,7 @@ namespace ZMachineForm
 
         private void Run()
         {
-            machine.Run();
+            _machine.Run();
         }
 
         /// <summary>
@@ -213,25 +215,38 @@ namespace ZMachineForm
             char chr = e.KeyChar;
             if (chr == '\r')
             {
-                value = value + chr;
-                textBoxIO.Input = value;
+                _value = _value + chr;
+                textBoxIO.Input = _value;
                 this.lowerTextBox.AppendText("\r" + "\n");
-                value = "";
+                _value = "";
             }
             else if (chr == '\b')
             {
-                this.lowerTextBox.Text = this.lowerTextBox.Text.Substring(0, this.lowerTextBox.Text.Length - 1);
-                this.lowerTextBox.SelectionStart = lowerTextBox.Text.Length;
-                this.lowerTextBox.ScrollToCaret();
-                value = value.Substring(0, value.Length - 1);
+                if (_value.Length > 0)
+                {
+                    this.lowerTextBox.Text = this.lowerTextBox.Text.Substring(0, this.lowerTextBox.Text.Length - 1);
+                    this.lowerTextBox.SelectionStart = lowerTextBox.Text.Length;
+                    this.lowerTextBox.ScrollToCaret();
+                    _value = _value.Substring(0, _value.Length - 1);
+                }
             }
             else
             {
-                value = value + chr;
+                _value = _value + chr;
                 this.lowerTextBox.AppendText(Convert.ToString(chr));
             }
 
             Debug.WriteLine("Out LowerTextBox_KeyPress()");
+        }
+
+        private void LowerTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Control && e.KeyCode == Keys.C)
+            {
+                lowerTextBox.Copy();
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+            }
         }
 
         private void FileOpenMenuItem_Click(object sender, EventArgs e)
@@ -242,9 +257,9 @@ namespace ZMachineForm
             string filename = "";
             lowerTextBox.Enabled = false;
             lowerTextBox.Visible = false;
-            if (stopped == false)
+            if (_stopped == false)
             {
-                workerThread.Abort();
+                _workerThread.Abort();
             }
 
             OpenFileDialog openFileDialog = new OpenFileDialog
@@ -257,11 +272,11 @@ namespace ZMachineForm
             if (openFileDialog.ShowDialog() == DialogResult.OK)
             {
                 string filenamePath = openFileDialog.FileName;
-                pos = filenamePath.LastIndexOf('\\');
-                if (pos > 0)
+                _pos = filenamePath.LastIndexOf('\\');
+                if (_pos > 0)
                 {
-                    path = filenamePath.Substring(0, pos);
-                    filename = filenamePath.Substring(pos + 1, filenamePath.Length - pos - 1);
+                    path = filenamePath.Substring(0, _pos);
+                    filename = filenamePath.Substring(_pos + 1, filenamePath.Length - _pos - 1);
                 }
                 else
                 {
@@ -274,16 +289,16 @@ namespace ZMachineForm
 
                 try
                 {
-                    machine = new Machine(textBoxIO);
+                    _machine = new Machine(textBoxIO);
                     FileStream fs = File.OpenRead(filenamePath);
-                    mruMenu.AddFile(filenamePath);
-                    machine.LoadFile(fs);
-                    this.Text = "Zmachine " + ProductVersion + " - " + filename + "[" + machine.Version + "]";
+                    _mruMenu.AddFile(filenamePath);
+                    _machine.LoadFile(fs);
+                    this.Text = "Zmachine " + ProductVersion + " - " + filename + "[" + _machine.Version + "]";
 
-                    stopped = false;
-                    this.workerThread = new Thread(new ThreadStart(this.Run));
+                    _stopped = false;
+                    this._workerThread = new Thread(new ThreadStart(this.Run));
                     textBoxIO.Clear();
-                    this.workerThread.Start();
+                    this._workerThread.Start();
                     lowerTextBox.Visible = true;
                     lowerTextBox.Enabled = true;
                 }
@@ -375,9 +390,9 @@ namespace ZMachineForm
             // Need to stop the thread
             // think i will try a better approach
 
-            if (stopped == false)
+            if (_stopped == false)
             {
-                workerThread.Abort();
+                _workerThread.Abort();
             }
 
             // Copy window location to app settings
@@ -452,7 +467,7 @@ namespace ZMachineForm
                 file = (string)Properties.Settings.Default[property];
                 if (file != "")
                 {
-                    mruMenu.AddFile(file);
+                    _mruMenu.AddFile(file);
                     Debug.WriteLine("Load " + file);
                 }
             }
@@ -464,7 +479,7 @@ namespace ZMachineForm
         {
             Debug.WriteLine("In SaveFiles()");
 
-            string[] files = mruMenu.GetFiles();
+            string[] files = _mruMenu.GetFiles();
             string property = "";
             Properties.Settings.Default["FileCount"] = files.Length;
             Debug.WriteLine("Files=" + files.Length);

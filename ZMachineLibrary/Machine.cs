@@ -8,7 +8,7 @@ using TracerLibrary;
 
 namespace ZMachineLibrary
 {
-	public class Machine
+	public partial class Machine
 	{
         #region Fields
 
@@ -44,7 +44,7 @@ namespace ZMachineLibrary
 		private const int FlagsTwoPointer = 0x10;
 		private const int AbbreviationTableOffset = 0x18;
 
-		private IZMachineIO _io;
+		private IZmachineIO _io;
 		private byte[] _memory;
 		private Stream _file;
 		private bool _running;
@@ -87,7 +87,7 @@ namespace ZMachineLibrary
         #endregion
         #region Constructors
 
-        public Machine(IZMachineIO io)
+        public Machine(IZmachineIO io)
 		{
 			_io = io;
 
@@ -400,7 +400,7 @@ namespace ZMachineLibrary
 			_dynamicMemory      = GetWord(StaticMemoryOffset);
 			_flagsTwo           = GetByte(FlagsTwoPointer);
 
-			// TODO: set these via IZMachineIO
+			// TODO: set these via IZmachineIO
 
 			_memory[0x01] = 0x01;	// Set the status to be hours and minutes
 			_memory[0x20] = 25;		// Set the screen height to 25
@@ -764,7 +764,7 @@ namespace ZMachineLibrary
 
 		private void PrintPAddr(List<ushort> args)
 		{
-			List<byte> chars = GetZsciiChars(GetPackedAddress(args[0]));
+			List<byte> chars = GetZsciiChars(GetPackedStringAddress(args[0]));
 			string s = DecodeZsciiChars(chars);
 			_io.Print(s);
 			TraceInternal.TraceInformation($"[{s}]");
@@ -855,7 +855,6 @@ namespace ZMachineLibrary
         private void SetColor(List<ushort> args)
         {
 			_io.SetColor((ZColor)args[0], (ZColor)args[1]);
-			throw new Exception("SetColor");
 		}
 
         private void SoundEffect(List<ushort> args)
@@ -863,13 +862,11 @@ namespace ZMachineLibrary
 			// TODO - the rest of the params
 
 			_io.SoundEffect(args[0]);
-			throw new Exception("SoundEffect");
 		}
 
 		private void BufferMode(List<ushort> args)
 		{
 			_io.BufferMode(args[0] == 1);
-			throw new Exception("BufferMode");
 		}
 
 		private void OutputStream(List<ushort> args)
@@ -917,16 +914,16 @@ namespace ZMachineLibrary
 
                 if (_version < 5)
                 {
-                    _memory[_readTextAddr + ++ix] = 0;
+					_memory[_readTextAddr + ix] = 0;
                 }
 
 				string[] tokenised = input.Split(' ');
 
-				_memory[_readParseAddr + 1] = (byte)tokenised.Length;
+				int max = Math.Min(tokenised.Length, wordMax);
+				_memory[_readParseAddr + 1] = (byte)max;
 
 				int len = (_version <= 3) ? 6 : 9;
 				int last = 0;
-				int max = Math.Min(tokenised.Length, wordMax);
 
 				for(int i = 0; i < max; i++)
 				{
@@ -947,7 +944,7 @@ namespace ZMachineLibrary
 				if(_version >= 5)
 				{
 					byte dest = _memory[_stack.Peek().PC++];
-					StoreByteInVariable(dest, 10);
+					StoreByteInVariable(dest, 13);
 				}
 
 				_readTextAddr = 0;
@@ -1045,7 +1042,7 @@ namespace ZMachineLibrary
 			ushort sibling = GetObjectNumber((ushort)(objAddr+SiblingOffset));
 
             // if object is the first child, set first child to the sibling
-            if (parent == args[0])
+			if (parentChild == args[0])
             {
                 SetObjectNumber((ushort)(parentAddr + ChildOffset), sibling);
             }
@@ -1090,6 +1087,10 @@ namespace ZMachineLibrary
                 if (_version > 3 && (propInfo & 0x80) == 0x80)
                 {
                     len = (byte)(_memory[addr++] & 0x3f);
+					if (len == 0)
+					{
+						len = 64;
+					}
                 }
                 else
                 {
@@ -1116,7 +1117,7 @@ namespace ZMachineLibrary
 
 			if(addr > 0)
 			{
-				byte propInfo = _memory[addr+1];
+				byte propInfo = _memory[addr];
 
                 if (_version > 3 && (propInfo & 0x80) == 0x80)
                 {
@@ -1395,7 +1396,7 @@ namespace ZMachineLibrary
 		{
 			byte dest = _memory[_stack.Peek().PC++];
 			ushort val = GetVariable((byte)args[0], false);
-			StoreByteInVariable(dest, (byte)val);
+			StoreWordInVariable(dest, val);
 		}
 
 		private void Store(List<ushort> args)
@@ -1698,7 +1699,7 @@ namespace ZMachineLibrary
 				return;
 			}
 
-			uint pc = GetPackedAddress(args[0]);
+			uint pc = GetPackedRoutineAddress(args[0]);
 			TraceInternal.TraceVerbose($"New PC: {pc:X5}");
 
 			StackFrame zsf = new StackFrame { PC = pc, StoreResult = storeResult };
@@ -2024,7 +2025,7 @@ namespace ZMachineLibrary
 			_memory[address+3] = (byte)(val >>  0);
 		}
 
-		private uint GetPackedAddress(ushort address)
+		private uint GetPackedRoutineAddress(ushort address)
 		{
             if (_version <= 3)
             {
@@ -2034,7 +2035,28 @@ namespace ZMachineLibrary
             {
                 return (uint)(address * 4);
             }
-			return 0;
+			if (_version <= 7)
+			{
+				return (uint)(address * 4 + GetWord(0x28));
+			}
+			return (uint)(address * 8);
+		}
+
+		private uint GetPackedStringAddress(ushort address)
+		{
+			if (_version <= 3)
+			{
+				return (uint)(address * 2);
+			}
+			if (_version <= 5)
+			{
+				return (uint)(address * 4);
+			}
+			if (_version <= 7)
+			{
+				return (uint)(address * 4 + GetWord(0x2a));
+			}
+			return (uint)(address * 8);
 		}
 
 		private ushort GetObjectAddress(ushort obj)

@@ -6,7 +6,7 @@ using ZMachineLibrary;
 
 namespace ZMachineForm
 {
-    public class TextBoxIO : IZMachineIO
+    public class TextBoxIO : IZmachineIO
     {
 	    #region Event handling
 

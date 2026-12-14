@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.2.32516.85
+# Visual Studio Version 18
+VisualStudioVersion = 18.3.11520.95
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZmachineLibrary", "zmachineLibrary\ZmachineLibrary.csproj", "{B8D61C79-30D9-4327-BB6D-5F33BE75E3F1}"
 EndProject
@@ -17,9 +17,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZMachineForm", "ZMachineFor
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tracer", "Tracer", "{EECCE002-17CE-43A1-8CEE-8B33631C73BA}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "net452", "net452", "{FD14F2B9-BD84-4630-90BF-86BF1E9812F6}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "net6.0", "net6.0", "{50B290D5-5765-44E1-9363-0C0769D08131}"
 	ProjectSection(SolutionItems) = preProject
-		ThirdParty\Tracer\net452\TracerLibrary.dll = ThirdParty\Tracer\net452\TracerLibrary.dll
+		ThirdParty\Tracer\net6.0\TracerLibrary.deps.json = ThirdParty\Tracer\net6.0\TracerLibrary.deps.json
+		ThirdParty\Tracer\net6.0\TracerLibrary.dll = ThirdParty\Tracer\net6.0\TracerLibrary.dll
+		ThirdParty\Tracer\net6.0\TracerLibrary.pdb = ThirdParty\Tracer\net6.0\TracerLibrary.pdb
 	EndProjectSection
 EndProject
 Global
@@ -54,7 +56,7 @@ Global
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{EECCE002-17CE-43A1-8CEE-8B33631C73BA} = {C88020A7-E732-4D66-AB46-022FA75671C9}
-		{FD14F2B9-BD84-4630-90BF-86BF1E9812F6} = {EECCE002-17CE-43A1-8CEE-8B33631C73BA}
+		{50B290D5-5765-44E1-9363-0C0769D08131} = {EECCE002-17CE-43A1-8CEE-8B33631C73BA}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {EBF7005B-A3FA-4EB5-9F15-FE80E9E087F9}

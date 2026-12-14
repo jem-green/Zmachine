@@ -1,0 +1,67 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v6.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v6.0": {
+      "DrawLibrary/1.0.0": {
+        "dependencies": {
+          "DisplayLibrary": "1.0.0.0",
+          "RasterFontLibrary": "1.0.0.0",
+          "VectorFontLibrary": "1.0.0.0"
+        },
+        "runtime": {
+          "DrawLibrary.dll": {}
+        }
+      },
+      "DisplayLibrary/1.0.0.0": {
+        "runtime": {
+          "DisplayLibrary.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "RasterFontLibrary/1.0.0.0": {
+        "runtime": {
+          "RasterFontLibrary.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "VectorFontLibrary/1.0.0.0": {
+        "runtime": {
+          "VectorFontLibrary.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "DrawLibrary/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "DisplayLibrary/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "RasterFontLibrary/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "VectorFontLibrary/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
